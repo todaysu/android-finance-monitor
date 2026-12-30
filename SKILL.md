@@ -10,15 +10,15 @@ description: >-
 
 ## 1. 环境与设备
 - Python 环境：`demo_monitor/.venv/bin/python`
-- 设备：`vivo X50`（`dc482081`，Android 13）
-- 入口脚本：`demo_monitor/android/monitor.py`（采集/转写/合并）、`demo_monitor/android/warmup.py`（五平台养号）
+- 设备：安卓真机（`<DEVICE_SERIAL>`，Android 11+，支持应用内录；实测参考 vivo X50 Android 13）
+- 入口脚本：[scripts/monitor.py](./scripts/monitor.py)（采集/转写/合并）、[scripts/warmup.py](./scripts/warmup.py)（五平台养号）、[scripts/ocr_vision.swift](./scripts/ocr_vision.swift)（本地 Apple Vision OCR 源码）
 - 平台包名：抖音 `com.ss.android.ugc.aweme`、今日头条 `com.ss.android.article.news`、百度 `com.baidu.searchbox`、小红书 `com.xingin.xhs`、B站 `tv.danmaku.bili`
 - 硬件加速：语音转写优先使用 Mac Apple Silicon（M 系列）Metal GPU 加速的 `whisper-cpp`（`ggml-large-v3-turbo-q5_0.bin`）+ FFmpeg `loudnorm`，禁用纯 CPU `whisper --fp16 False`；OCR 使用本地 Apple Vision 准确模式（禁用 `--fast`）。
 
 ## 2. 启动前硬件与环境 Checklist
 1. 检查 `adb devices -l`：若为空先核查 USB 物理连接，必要时执行 `adb kill-server && adb start-server && adb devices -l`。
 2. 检查屏幕与前台：`dumpsys power | grep mWakefulness` 必须为 `Awake`（息屏锁屏时请用户手动解锁，禁止绕过锁屏）。
-3. 开启 USB 防息屏：`adb -s dc482081 shell svc power stayon usb`。
+3. 开启 USB 防息屏：`adb -s <DEVICE_SERIAL> shell svc power stayon usb`。
 4. 环境预检：`demo_monitor/.venv/bin/python demo_monitor/android/monitor.py --doctor`。
 5. 打包/重合并前检查是否存有临时锁文件 `.~1-1 信息流广告_*.xlsx`（提醒关闭 Excel/WPS）。
 
@@ -32,15 +32,15 @@ description: >-
 1. **正向养号（独立归档，不混入 1-1 报表）**：
    ```sh
    demo_monitor/.venv/bin/python demo_monitor/android/warmup.py \
-     --platform <平台> --serial dc482081 --tag K1 \
-     --account-label "K1-vivo-X50" --dwell-per-word 5.0 --period YYYY-MM-DD
+     --platform <平台> --serial <DEVICE_SERIAL> --tag K1 \
+     --account-label "K1-Android" --dwell-per-word 5.0 --period YYYY-MM-DD
    ```
    遍历 K1 全部 33 词；结束自动 `am force-stop` + `monkey` 干净重启回到首页推荐流。
 2. **正式采集 + 后台切片转写 + 自动合并**：
    ```sh
    demo_monitor/.venv/bin/python demo_monitor/android/monitor.py \
-     --mode all --platform <平台> --serial dc482081 --seconds 900 \
-     --tag K1 --account-label "K1-vivo-X50" --region "深圳(待核验)" \
+     --mode all --platform <平台> --serial <DEVICE_SERIAL> --seconds 900 \
+     --tag K1 --account-label "K1-Android" --region "深圳(待核验)" \
      --dwell 2.0 --max-video-wait 35 --period YYYY-MM-DD
    ```
    长任务必须设置 `NotificationTimeoutSeconds`（建议 600–900s）定期同步进度，**禁止循环轮询或 sleep**。

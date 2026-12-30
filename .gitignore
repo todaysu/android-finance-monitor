@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+models/*.bin
+output/
+dryrun_verify/
+*.mp4
+*.xlsx
+ocr_vision
